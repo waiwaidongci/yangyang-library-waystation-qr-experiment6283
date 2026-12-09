@@ -1,0 +1,142 @@
+@base = http://127.0.0.1:19912
+
+GET {{base}}/health
+
+###
+
+GET {{base}}/v1/actions
+
+###
+
+# 1. Expected HTTP 200
+POST {{base}}/v1/actions/stage-qr-prompts
+Content-Type: application/json
+
+{
+  "name": "opening-edition",
+  "baseline": "plain-board",
+  "ttl": 90,
+  "budget": 175,
+  "min_sample": 1,
+  "scope_floor": 1,
+  "holdout_bp": 0,
+  "entries": [
+    {
+      "key": "plain-board",
+      "label": "plain-board public output",
+      "zones": [
+        "east",
+        "west"
+      ],
+      "capacities": 9,
+      "needs_camera": false
+    },
+    {
+      "key": "scan-here",
+      "label": "scan-here public output",
+      "zones": [
+        "east"
+      ],
+      "capacities": 9,
+      "needs_camera": true
+    },
+    {
+      "key": "partial-row"
+    }
+  ]
+}
+
+###
+
+# 2. Expected HTTP 200
+POST {{base}}/v1/actions/activate-qr-experiment
+Content-Type: application/json
+
+{
+  "edition": 1,
+  "epoch": 0,
+  "at": 80
+}
+
+###
+
+# 3. Expected HTTP 200
+POST {{base}}/v1/actions/bind-prompt-monitor
+Content-Type: application/json
+
+{
+  "scope": "willow-square",
+  "key": "plain-board",
+  "expected_generation": 0,
+  "at": 90
+}
+
+###
+
+# 4. Expected HTTP 200
+POST {{base}}/v1/actions/import-prompt-counters
+Content-Type: application/json
+
+{
+  "scope": "willow-square",
+  "key": "plain-board",
+  "generation": 1,
+  "sequence": 1,
+  "schema": 1,
+  "at": 100,
+  "payload": {
+    "served": 12
+  }
+}
+
+###
+
+# 5. Expected HTTP 200
+POST {{base}}/v1/actions/bind-prompt-monitor
+Content-Type: application/json
+
+{
+  "scope": "willow-square",
+  "key": "scan-here",
+  "expected_generation": 0,
+  "at": 90
+}
+
+###
+
+# 6. Expected HTTP 200
+POST {{base}}/v1/actions/import-prompt-counters
+Content-Type: application/json
+
+{
+  "scope": "willow-square",
+  "key": "scan-here",
+  "generation": 1,
+  "sequence": 1,
+  "schema": 2,
+  "at": 100,
+  "payload": {
+    "served": 30,
+    "held": 5,
+    "rendered": 21,
+    "timeout": 4,
+    "wrong": 0
+  }
+}
+
+###
+
+# 7. Expected HTTP 200
+POST {{base}}/v1/actions/assign-stop-qr-prompt
+Content-Type: application/json
+
+{
+  "scope": "willow-square",
+  "at": 110,
+  "receipt": "result-1",
+  "zone": "east",
+  "reader": "reader-a",
+  "family": "waystation-notices",
+  "camera": true,
+  "spaces": 2
+}

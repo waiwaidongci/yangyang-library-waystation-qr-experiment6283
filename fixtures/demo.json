@@ -1,0 +1,332 @@
+[
+  {
+    "action": "stage-qr-prompts",
+    "data": {
+      "name": "opening-edition",
+      "baseline": "plain-board",
+      "ttl": 90,
+      "budget": 175,
+      "min_sample": 1,
+      "scope_floor": 1,
+      "holdout_bp": 0,
+      "entries": [
+        {
+          "key": "plain-board",
+          "label": "plain-board public output",
+          "zones": [
+            "east",
+            "west"
+          ],
+          "capacities": 9,
+          "needs_camera": false
+        },
+        {
+          "key": "scan-here",
+          "label": "scan-here public output",
+          "zones": [
+            "east"
+          ],
+          "capacities": 9,
+          "needs_camera": true
+        },
+        {
+          "key": "partial-row"
+        }
+      ]
+    },
+    "expect": {
+      "edition": 1,
+      "accepted": 2
+    }
+  },
+  {
+    "action": "activate-qr-experiment",
+    "data": {
+      "edition": 1,
+      "epoch": 0,
+      "at": 80
+    },
+    "expect": {
+      "edition": 1,
+      "epoch": 1
+    }
+  },
+  {
+    "action": "bind-prompt-monitor",
+    "data": {
+      "scope": "willow-square",
+      "key": "plain-board",
+      "expected_generation": 0,
+      "at": 90
+    },
+    "expect": {
+      "generation": 1
+    }
+  },
+  {
+    "action": "import-prompt-counters",
+    "data": {
+      "scope": "willow-square",
+      "key": "plain-board",
+      "generation": 1,
+      "sequence": 1,
+      "schema": 1,
+      "at": 100,
+      "payload": {
+        "served": 12
+      }
+    },
+    "expect": {
+      "recorded": "usable"
+    }
+  },
+  {
+    "action": "bind-prompt-monitor",
+    "data": {
+      "scope": "willow-square",
+      "key": "scan-here",
+      "expected_generation": 0,
+      "at": 90
+    },
+    "expect": {
+      "generation": 1
+    }
+  },
+  {
+    "action": "import-prompt-counters",
+    "data": {
+      "scope": "willow-square",
+      "key": "scan-here",
+      "generation": 1,
+      "sequence": 1,
+      "schema": 2,
+      "at": 100,
+      "payload": {
+        "served": 30,
+        "held": 5,
+        "rendered": 21,
+        "timeout": 4,
+        "wrong": 0
+      }
+    },
+    "expect": {
+      "recorded": "usable"
+    }
+  },
+  {
+    "action": "assign-stop-qr-prompt",
+    "data": {
+      "scope": "willow-square",
+      "at": 110,
+      "receipt": "result-1",
+      "zone": "east",
+      "reader": "reader-a",
+      "family": "waystation-notices",
+      "camera": true,
+      "spaces": 2
+    },
+    "expect": {
+      "selected": "scan-here",
+      "epoch": 1
+    }
+  },
+  {
+    "action": "record-qr-visit",
+    "data": {
+      "receipt": "result-1",
+      "event": "feedback-1",
+      "at": 112,
+      "received": 113,
+      "label": "space_located"
+    },
+    "expect": {
+      "recorded": true,
+      "item": "scan-here"
+    }
+  },
+  {
+    "action": "import-prompt-counters",
+    "data": {
+      "scope": "willow-square",
+      "key": "scan-here",
+      "generation": 1,
+      "sequence": 2,
+      "schema": 2,
+      "at": 120,
+      "payload": {
+        "served": 30,
+        "held": 5,
+        "rendered": 21,
+        "timeout": 9,
+        "wrong": 0
+      }
+    },
+    "expect": {
+      "recorded": "usable"
+    }
+  },
+  {
+    "action": "diagnose-current-inputs",
+    "data": {
+      "scope": "willow-square",
+      "at": 121,
+      "receipt": "degraded",
+      "zone": "east",
+      "reader": "reader-a",
+      "family": "waystation-notices",
+      "camera": true,
+      "spaces": 2
+    },
+    "expect": {
+      "violations": 1,
+      "findings": [
+        {
+          "key": "scan-here",
+          "causes": [
+            "assignment_counter_conservation"
+          ],
+          "generation": 1,
+          "sequence": 2,
+          "state": "fresh",
+          "observed_at": 120
+        }
+      ]
+    }
+  },
+  {
+    "action": "assign-stop-qr-prompt",
+    "data": {
+      "scope": "willow-square",
+      "at": 121,
+      "receipt": "degraded",
+      "zone": "east",
+      "reader": "reader-a",
+      "family": "waystation-notices",
+      "camera": true,
+      "spaces": 2
+    },
+    "expect": {
+      "selected": "plain-board"
+    }
+  },
+  {
+    "action": "compare-receipt-inputs",
+    "data": {
+      "receipt": "result-1",
+      "at": 121
+    },
+    "expect": {
+      "repeatable_inputs": false
+    }
+  },
+  {
+    "action": "import-prompt-counters",
+    "data": {
+      "scope": "willow-square",
+      "key": "scan-here",
+      "generation": 1,
+      "sequence": 3,
+      "schema": 2,
+      "at": 122,
+      "payload": {
+        "served": 30,
+        "held": 5,
+        "rendered": 21,
+        "timeout": 4,
+        "wrong": 0
+      }
+    },
+    "expect": {
+      "recorded": "usable"
+    }
+  },
+  {
+    "action": "diagnose-current-inputs",
+    "data": {
+      "scope": "willow-square",
+      "at": 123,
+      "receipt": "recovered",
+      "zone": "east",
+      "reader": "reader-a",
+      "family": "waystation-notices",
+      "camera": true,
+      "spaces": 2
+    },
+    "expect": {
+      "violations": 0,
+      "findings": []
+    }
+  },
+  {
+    "action": "assign-stop-qr-prompt",
+    "data": {
+      "scope": "willow-square",
+      "at": 123,
+      "receipt": "recovered",
+      "zone": "east",
+      "reader": "reader-a",
+      "family": "waystation-notices",
+      "camera": true,
+      "spaces": 2
+    },
+    "expect": {
+      "selected": "scan-here"
+    }
+  },
+  {
+    "action": "record-qr-visit",
+    "data": {
+      "receipt": "recovered",
+      "event": "reported-2",
+      "at": 125,
+      "received": 126,
+      "label": "bad_scan"
+    },
+    "expect": {
+      "recorded": true
+    }
+  },
+  {
+    "action": "assign-stop-qr-prompt",
+    "data": {
+      "scope": "willow-square",
+      "at": 127,
+      "receipt": "tripped",
+      "zone": "east",
+      "reader": "reader-a",
+      "family": "waystation-notices",
+      "camera": true,
+      "spaces": 2
+    },
+    "expect": {
+      "selected": "plain-board"
+    }
+  },
+  {
+    "action": "import-prompt-counters",
+    "data": {
+      "scope": "willow-square",
+      "key": "scan-here",
+      "generation": 1,
+      "sequence": 4,
+      "schema": 2,
+      "at": 121,
+      "payload": {
+        "served": 30,
+        "held": 5,
+        "rendered": 21,
+        "timeout": 4,
+        "wrong": 0
+      }
+    },
+    "error": 409
+  },
+  {
+    "action": "sample-outcomes",
+    "data": {
+      "scope": "willow-square",
+      "epoch": 1,
+      "at": 129
+    }
+  }
+]

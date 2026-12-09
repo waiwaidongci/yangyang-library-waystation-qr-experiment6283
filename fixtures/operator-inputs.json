@@ -1,0 +1,77 @@
+{
+  "edition": {
+    "name": "opening-edition",
+    "baseline": "plain-board",
+    "ttl": 90,
+    "budget": 175,
+    "min_sample": 1,
+    "scope_floor": 1,
+    "holdout_bp": 0,
+    "entries": [
+      {
+        "key": "plain-board",
+        "label": "plain-board public output",
+        "zones": [
+          "east",
+          "west"
+        ],
+        "capacities": 9,
+        "needs_camera": false
+      },
+      {
+        "key": "scan-here",
+        "label": "scan-here public output",
+        "zones": [
+          "east"
+        ],
+        "capacities": 9,
+        "needs_camera": true
+      },
+      {
+        "key": "partial-row"
+      }
+    ]
+  },
+  "observations": [
+    {
+      "scope": "willow-square",
+      "key": "plain-board",
+      "generation": 1,
+      "sequence": 1,
+      "schema": 1,
+      "at": 100,
+      "payload": {
+        "served": 12
+      }
+    },
+    {
+      "scope": "willow-square",
+      "key": "scan-here",
+      "generation": 1,
+      "sequence": 1,
+      "schema": 2,
+      "at": 100,
+      "payload": {
+        "served": 30,
+        "held": 5,
+        "rendered": 21,
+        "timeout": 4,
+        "wrong": 0
+      }
+    }
+  ],
+  "request": {
+    "scope": "willow-square",
+    "at": 110,
+    "receipt": "result-1",
+    "zone": "east",
+    "reader": "reader-a",
+    "family": "waystation-notices",
+    "camera": true,
+    "spaces": 2
+  },
+  "disagreement": {
+    "timeout": 9
+  },
+  "expected_cause": "assignment_counter_conservation"
+}
