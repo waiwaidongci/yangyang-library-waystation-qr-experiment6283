@@ -39,6 +39,10 @@ class Storage:
         db.row_factory = sqlite3.Row
         try:
             db.execute("PRAGMA foreign_keys=ON")
+            # WAL + NORMAL keeps per-commit fsync off the hot card-issue path;
+            # committed transactions remain durable across process crashes and
+            # the 24-reader/four-lane latency budget stays comfortable.
+            db.execute("PRAGMA synchronous=NORMAL")
             yield db
         finally:
             db.close()

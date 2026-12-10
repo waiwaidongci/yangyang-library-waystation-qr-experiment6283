@@ -1,0 +1,137 @@
+@base = http://127.0.0.1:19912
+
+GET {{base}}/health
+
+###
+
+# 牌面标题试验：场地与座位（原场 24 座、备用场 8 座）
+POST {{base}}/v1/actions/configure-card-trial
+Content-Type: application/json
+
+{
+  "scope": "card-fair",
+  "at": 1,
+  "gate_ratio_bp": 5000,
+  "venues": [
+    {"venue": "main-hall", "kind": "original", "seats": 24},
+    {"venue": "backup-hall", "kind": "backup", "seats": 8}
+  ]
+}
+
+###
+
+# 第一次标题
+POST {{base}}/v1/actions/publish-card-title
+Content-Type: application/json
+
+{"scope": "card-fair", "title": "桐树阅览站·文字牌（旧标题）", "at": 10}
+
+###
+
+# 登记 24 人（省略 arm 时按稳定身份哈希分组）
+POST {{base}}/v1/actions/register-card-readers
+Content-Type: application/json
+
+{
+  "scope": "card-fair",
+  "readers": [
+    {"reader": "r00", "family": "house-0"},
+    {"reader": "r01", "family": "house-0"}
+  ]
+}
+
+###
+
+# 实际到场回读（24 人、四路）
+POST {{base}}/v1/actions/record-arrivals
+Content-Type: application/json
+
+{
+  "scope": "card-fair",
+  "arrivals": [
+    {"reader": "r00", "at": 100, "venue": "main-hall", "route": "lane-1"},
+    {"reader": "r01", "at": 101, "venue": "main-hall", "route": "lane-2"}
+  ]
+}
+
+###
+
+# 并发领牌（24 人分四路，p95 <= 120ms）；重复请求带相同 Idempotency-Key 会重放
+POST {{base}}/v1/actions/issue-reading-card
+Content-Type: application/json
+Idempotency-Key: card-r00-title1
+
+{"scope": "card-fair", "reader": "r00", "at": 110, "route": "lane-1"}
+
+###
+
+# 只换牌上标题
+POST {{base}}/v1/actions/publish-card-title
+Content-Type: application/json
+
+{"scope": "card-fair", "title": "桐树阅览站·二维码提示牌（只换标题）", "at": 120}
+
+###
+
+# 同一批人换标题后再领牌：arm 与第一次完全一致，title_revision 变为 2
+POST {{base}}/v1/actions/issue-reading-card
+Content-Type: application/json
+
+{"scope": "card-fair", "reader": "r00", "at": 130}
+
+###
+
+# 同场传看：r01 的扫码牌传给 r00（文字组），r00 串看两种牌
+POST {{base}}/v1/actions/record-card-pass
+Content-Type: application/json
+
+{"scope": "card-fair", "at": 140, "venue": "main-hall", "from": "r01", "to": "r00"}
+
+###
+
+# 晚到同行记录把 house-0 与 house-2 连起来，整拨人进入排除
+POST {{base}}/v1/actions/record-companions
+Content-Type: application/json
+
+{
+  "scope": "card-fair",
+  "at": 150,
+  "venue": "main-hall",
+  "link_id": "late-party-001",
+  "members": [
+    {"reader": "r01", "family": "house-0"},
+    {"reader": "r04", "family": "house-2"}
+  ]
+}
+
+###
+
+# 回读排场 / 入样人数 / 备用座数与半数闸门
+POST {{base}}/v1/actions/read-venue-layout
+Content-Type: application/json
+
+{"scope": "card-fair", "at": 160}
+
+###
+
+# 能留半数才开场；不足时 HTTP 409 half_retention_gate
+POST {{base}}/v1/actions/open-card-session
+Content-Type: application/json
+
+{"scope": "card-fair", "at": 170}
+
+###
+
+# 最终比较样本：到场、未被串看污染、已排座；换场不改变污染判定
+POST {{base}}/v1/actions/read-card-sample
+Content-Type: application/json
+
+{"scope": "card-fair", "at": 180}
+
+###
+
+# 连通分量与污染图核对
+POST {{base}}/v1/actions/inspect-card-graph
+Content-Type: application/json
+
+{"scope": "card-fair"}

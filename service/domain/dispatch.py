@@ -1,5 +1,4 @@
 """Issue reproducible online decisions, manage leases, and gate shadow promotion."""
-from hashlib import blake2s
 import json
 from ..codec import encode, payload_hash
 from ..errors import ServiceError
@@ -29,8 +28,10 @@ def evaluate(db, request, active, policy):
     for key in active['entries']:
         candidate_status[key] = live_sources.view(db, request['scope'], key, request['at'], active['ttl'])
     history = events.current(db, request['scope'], active['epoch'], request['at'])
-    digest = blake2s(f"{active['edition']}:{policy.assignment_key(request)}".encode(), digest_size=8).digest()
-    bucket = int.from_bytes(digest, 'big') % 10_000
+    # Cohort assignment follows the stable scope+subject identity only.  The
+    # edition carries the card/board title; changing that title must not move
+    # an existing reader from the text group to the QR group.
+    bucket = policy.stable_bucket(policy.assignment_key(request))
     ranked = policy.select(active, request['input'], candidate_status, history, bucket)
     return {'edition': active['edition'], 'epoch': active['epoch'], 'bucket': bucket,
             'selected': ranked[0]['key'] if ranked else None, 'results': ranked,

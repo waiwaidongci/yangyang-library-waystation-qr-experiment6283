@@ -1,0 +1,107 @@
+[
+  {
+    "action": "configure-card-trial",
+    "data": {
+      "scope": "card-fair",
+      "at": 1,
+      "gate_ratio_bp": 5000,
+      "venues": [
+        {"venue": "main-hall", "kind": "original", "seats": 12},
+        {"venue": "backup-hall", "kind": "backup", "seats": 4}
+      ]
+    },
+    "expect": {"configured": true, "original_seats": 12, "backup_seats": 4}
+  },
+  {
+    "action": "publish-card-title",
+    "data": {"scope": "card-fair", "title": "桐树阅览站·文字牌（旧标题）", "at": 10},
+    "expect": {"revision": 1, "active": true}
+  },
+  {
+    "action": "register-card-readers",
+    "data": {
+      "scope": "card-fair",
+      "readers": [
+        {"reader": "r0", "family": "house-0", "arm": "text"},
+        {"reader": "r1", "family": "house-0", "arm": "qr"},
+        {"reader": "r2", "family": "house-1", "arm": "text"},
+        {"reader": "r3", "family": "house-1", "arm": "qr"},
+        {"reader": "r4", "family": "house-2", "arm": "text"},
+        {"reader": "r5", "family": "house-2", "arm": "qr"},
+        {"reader": "r6", "family": "house-3", "arm": "text"},
+        {"reader": "r7", "family": "house-3", "arm": "qr"}
+      ]
+    },
+    "expect": {"registered": 8}
+  },
+  {
+    "action": "record-arrivals",
+    "data": {
+      "scope": "card-fair",
+      "arrivals": [
+        {"reader": "r0", "at": 100, "venue": "main-hall", "route": "lane-1"},
+        {"reader": "r1", "at": 101, "venue": "main-hall", "route": "lane-2"},
+        {"reader": "r2", "at": 102, "venue": "main-hall", "route": "lane-3"},
+        {"reader": "r3", "at": 103, "venue": "main-hall", "route": "lane-4"},
+        {"reader": "r4", "at": 104, "venue": "main-hall", "route": "lane-1"},
+        {"reader": "r5", "at": 105, "venue": "main-hall", "route": "lane-2"},
+        {"reader": "r6", "at": 106, "venue": "main-hall", "route": "lane-3"},
+        {"reader": "r7", "at": 107, "venue": "main-hall", "route": "lane-4"}
+      ]
+    },
+    "expect": {"recorded": 8, "arrived": 8}
+  },
+  {"action": "issue-reading-card", "data": {"scope": "card-fair", "reader": "r0", "at": 110, "route": "lane-1"}, "expect": {"arm": "text", "title_revision": 1, "stable": true}},
+  {"action": "issue-reading-card", "data": {"scope": "card-fair", "reader": "r1", "at": 111, "route": "lane-2"}, "expect": {"arm": "qr", "title_revision": 1, "stable": true}},
+  {"action": "issue-reading-card", "data": {"scope": "card-fair", "reader": "r2", "at": 112, "route": "lane-3"}, "expect": {"arm": "text", "title_revision": 1, "stable": true}},
+  {"action": "issue-reading-card", "data": {"scope": "card-fair", "reader": "r3", "at": 113, "route": "lane-4"}, "expect": {"arm": "qr", "title_revision": 1, "stable": true}},
+  {"action": "issue-reading-card", "data": {"scope": "card-fair", "reader": "r4", "at": 114, "route": "lane-1"}, "expect": {"arm": "text", "title_revision": 1, "stable": true}},
+  {"action": "issue-reading-card", "data": {"scope": "card-fair", "reader": "r5", "at": 115, "route": "lane-2"}, "expect": {"arm": "qr", "title_revision": 1, "stable": true}},
+  {"action": "issue-reading-card", "data": {"scope": "card-fair", "reader": "r6", "at": 116, "route": "lane-3"}, "expect": {"arm": "text", "title_revision": 1, "stable": true}},
+  {"action": "issue-reading-card", "data": {"scope": "card-fair", "reader": "r7", "at": 117, "route": "lane-4"}, "expect": {"arm": "qr", "title_revision": 1, "stable": true}},
+  {
+    "action": "publish-card-title",
+    "data": {"scope": "card-fair", "title": "桐树阅览站·二维码提示牌（只换标题）", "at": 120},
+    "expect": {"revision": 2, "active": true}
+  },
+  {"action": "issue-reading-card", "data": {"scope": "card-fair", "reader": "r0", "at": 130}, "expect": {"arm": "text", "title_revision": 2, "issued": true}},
+  {"action": "issue-reading-card", "data": {"scope": "card-fair", "reader": "r1", "at": 131}, "expect": {"arm": "qr", "title_revision": 2, "issued": true}},
+  {"action": "issue-reading-card", "data": {"scope": "card-fair", "reader": "r2", "at": 132}, "expect": {"arm": "text", "title_revision": 2, "issued": true}},
+  {"action": "issue-reading-card", "data": {"scope": "card-fair", "reader": "r3", "at": 133}, "expect": {"arm": "qr", "title_revision": 2, "issued": true}},
+  {"action": "issue-reading-card", "data": {"scope": "card-fair", "reader": "r4", "at": 134}, "expect": {"arm": "text", "title_revision": 2, "issued": true}},
+  {"action": "issue-reading-card", "data": {"scope": "card-fair", "reader": "r5", "at": 135}, "expect": {"arm": "qr", "title_revision": 2, "issued": true}},
+  {"action": "issue-reading-card", "data": {"scope": "card-fair", "reader": "r6", "at": 136}, "expect": {"arm": "text", "title_revision": 2, "issued": true}},
+  {"action": "issue-reading-card", "data": {"scope": "card-fair", "reader": "r7", "at": 137}, "expect": {"arm": "qr", "title_revision": 2, "issued": true}},
+  {
+    "action": "record-card-pass",
+    "data": {"scope": "card-fair", "at": 140, "venue": "main-hall", "from": "r1", "to": "r0"},
+    "expect": {"variant": "qr", "recorded": true}
+  },
+  {
+    "action": "record-companions",
+    "data": {
+      "scope": "card-fair", "at": 150, "venue": "main-hall", "link_id": "late-party-001",
+      "members": [
+        {"reader": "r1", "family": "house-0"},
+        {"reader": "r4", "family": "house-2"}
+      ]
+    },
+    "expect": {"link_id": "late-party-001", "households": ["house-0", "house-2"]}
+  },
+  {
+    "action": "read-venue-layout",
+    "data": {"scope": "card-fair", "at": 160},
+    "expect": {"arrived": 8, "excluded_count": 4, "eligible": 4, "sample_count": 4,
+               "retained": 4, "backup_seats": 4, "can_open": true}
+  },
+  {
+    "action": "open-card-session",
+    "data": {"scope": "card-fair", "at": 170},
+    "expect": {"opened": true, "already_open": false, "status": "open", "sample_count": 4}
+  },
+  {
+    "action": "read-card-sample",
+    "data": {"scope": "card-fair", "at": 180},
+    "expect": {"count": 4, "sample_count": 4, "arms": {"text": 2, "qr": 2}}
+  }
+]

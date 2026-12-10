@@ -1,6 +1,17 @@
 """Decision inputs, operator previews, and the service-specific policy."""
+from hashlib import blake2s
 import unicodedata
 from .editions import identifier, identifiers, integer, switch
+
+
+def stable_bucket(key, modulus=10_000):
+    """Reproducible cohort bucket from a stable identity key.
+
+    The active edition/title head is intentionally not part of the key: a
+    title-only re-publication must keep the same reader in the same group.
+    """
+    digest = blake2s(key.encode("utf-8"), digest_size=8).digest()
+    return int.from_bytes(digest, "big") % modulus
 
 
 def text(value, label, limit=120):

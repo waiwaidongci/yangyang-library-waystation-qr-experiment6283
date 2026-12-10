@@ -48,10 +48,11 @@ service/             业务服务包
     live_sources.py    Keep an ordered live feed with quarantined payloads and source binding epochs.
     strategy.py        Decision inputs, operator previews, and the service-specific policy.
     workflow.py        Wire the operator's actions to publication, input, and exposure transactions.
-tests/               领域规则、持久化、HTTP 与 CLI 的回归测试
-fixtures/            演示步骤及可复用业务示例输入
-docs/                API、运维与业务操作步骤
-examples/            可执行的 HTTP 请求样例
+    card_trial.py      Stable card-title grouping, companion/share contamination graph, seat gate.
+tests/               领域规则、持久化、HTTP 与 CLI 的回归测试（含 test_card_trial.py）
+fixtures/            演示步骤及可复用业务示例输入（含 card-trial.json 牌面试验 26 步）
+docs/                API、运维与业务操作步骤（含 CARD_TRIAL.md 牌面试验契约）
+examples/            可执行的 HTTP 请求样例（actions.http、card-trial.http）
 Dockerfile           Python 3.11.2 slim 镜像构建
 compose.yaml         本机 API 服务、健康检查和 SQLite 命名卷
 requirements.txt     依赖清单
@@ -64,3 +65,23 @@ Makefile             test、demo 和 run 快捷命令
 - [HTTP 接口](docs/API.md)与[HTTP 示例请求](examples/actions.http)
 - [端到端演示](docs/SCENARIO.md)
 - [备份与恢复](docs/OPERATIONS.md)
+
+## 牌面标题试验（稳定分组 / 串看隔离 / 座位开场）
+
+在二维码提示服务之上，阅览站牌面标题改版引出一组独立的领牌试验流程：同一批人
+换标题再领牌仍拿原组（`text` 文字组 / `qr` 扫码组）的牌；晚到同行记录可连接
+多户，同场传看导致串看过两种牌的整个连通分量退出比较；按实际到场回读，原场
+与备用场座位和保留人数严格守恒，保留不足半数拒绝开场；24 人四路并发领牌、
+换标题期间照常接待，p95 领牌耗时 ≤ 120ms。
+
+```sh
+python3 -m service demo --scenario fixtures/card-trial.json
+python3 -m service actions | python3 -m json.tool | grep -E 'card|companion|venue'
+python3 -m unittest tests.test_card_trial -v
+```
+
+完整动作契约、字段与不变量见 [牌面标题试验说明](docs/CARD_TRIAL.md)，
+HTTP 样例见 [examples/card-trial.http](examples/card-trial.http)。
+核心实现为 `service/domain/card_trial.py`（纯图/排座内核与 SQLite 动作层），
+并已修复既有 `assign-stop-qr-prompt` 分桶把发布代际计入哈希、换标题会重洗
+分组的问题（`service/domain/dispatch.py`、`service/domain/strategy.py`）。
